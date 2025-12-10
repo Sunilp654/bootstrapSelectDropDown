@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <!-- <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-timepicker/0.5.2/css/bootstrap-timepicker.css" integrity="sha512-E4kKreeYBpruCG4YNe4A/jIj3ZoPdpWhWgj9qwrr19ui84pU5gvNafQZKyghqpFIHHE4ELK7L9bqAv7wfIXULQ==" crossorigin="anonymous"
+    referrerpolicy="no-referrer">
+    <!-- <link href="/public/css/invoicestyle.css" rel="stylesheet"> -->
+    <style>
+        .SelectDropDown li a {
+           display: block;
+            cursor: pointer;
+            padding: 2px 5px;
+            color: #494949;
+            text-decoration: none;
+            border-radius: 3px;
+       }
+
+         .SelectDropDown li a:hover {
+            color: #fff;
+            background: #007bff;
+         }
+         .bootstrapSelect button::after{
+            right: 10px;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%);
+         }
+         .bootstrapSelect button::before {
+            content: "";
+            background: white;
+            width: 20px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            right: 0;
+            position: absolute;
+            top: 0;
+        }
+         .bootstrapSelect ul li a.active{
+            color:#fff;
+             background: #007bff;
+         }
+         .bootstrapSelect.multiSelect ul li a.selected{
+            position: relative;
+         }
+         .bootstrapSelect.multiSelect ul li a.selected::after{
+            content: "";
+            display: inline-block;
+            transform: rotate(45deg);
+            height: 19px;
+            width: 10px;
+            border-bottom: 2px solid #333333;
+            border-right: 2px solid #333333;
+            position: absolute;
+            right: 17px;
+            top: 2px;
+         }
+         select.bootstrapSelect{
+            display: none;
+         }
+         .bootstrapSelect.multiSelect .dropdown-toggle{
+            width: 100% !important;
+            border: 0;
+            overflow: hidden;
+         }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex justify-content-between flex-column h-100">
+        <div class="container">
+            <div class="row m-0 mt-5">
+                <div class="col-md-5 mb-4">
+                    <div class="form-group">
+                       <select class="form-control bootstrapSelect" id="taxes" multiple>
+                            <optgroup label="Default">
+                                <option value="0dfsa" selected>New Tax</option>
+                                <option value="0asd">New 2</option>
+                            </optgroup>
+                            <optgroup label="Custom">
+                                <option value="5611" selected>test tax</option>
+                                <option value="5691" selected>Custom Tax</option>
+                                <option value="12311">test tax 2</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-5 mb-4">
+                    <div class="form-group">
+                        <select id="selectPicker" class="form-control bootstrapSelect" placeholder="">
+                            <option value="5691" selected>option 2 1</option>
+                            <option value="5692">option 2 2</option>
+                            <option value="5693">option 2 3</option>
+                            <option value="5694">option 2 4</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <select class="form-control bootstrapSelect" id="dropDownSelect" multiple placeholder="option group drop down">
+                            <option selected>option 3 1</option>
+                            <option>option 3 2</option>
+                            <option selected>option 3 3</option>
+                            <option>option 3 4</option>
+                            <option>option 3 5</option>
+                            <option>option 3 6</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script> -->
+    <script>
+        (function($) {
+            var calledIds = new Set();
+                $.fn.extend({
+                // Add your new custom method
+                bootstrapSelectPicker: function(options) {
+                    debugger
+                    let id = $(this).attr("id");
+                    let optgroupSelect = $(this).find('optgroup')
+                    const dropdowns = this.attr("id");
+                    let optionsList = ``;
+                    let inputValue = '';
+                    let selectedItemArray  = [];
+                    if(options.select == 'selectAll' && options.multiSelect == true){
+                        $(`#${id} option`).removeAttr("selected");
+                        $(`#${id} option`).attr("selected", "selected");
+                    }
+                    else if(options.select == 'deselectAll' && options.multiSelect == true){
+                         $(`#${id} option`).removeAttr("selected");
+                    }
+                    else if(options.select == 'deselectAll' && options.multiSelect == false){
+                        console.log("add valid select value");
+                    }
+                    else if(options.select == 'selectAll' && options.multiSelect == false){
+                        console.log("add valid select value");
+                    }
+                    else if(options.select !== '' && options.select !== undefined && options.multiSelect == false){
+                        let optionsGroups = $(`#${id} option`)
+                        if(options.selectByValue == true)
+                            {
+                             $(`#${id} option`).removeAttr("selected");
+                             for(let i=0; i< optionsGroups.length; i++){
+                                if(optionsGroups[i].value == options.select){
+                                    $(`#${id} option`).eq(i).attr('selected', 'selected');
+                                }
+                             }
+                            }
+                            else{
+                                  $(`#${id} option`).removeAttr("selected");
+                                for(let i=0; i< optionsGroups.length; i++){
+                                if(optionsGroups[i].text == options.select){
+                                    $(`#${id} option`).eq(i).attr('selected', 'selected');
+                                }
+                             }
+                            }
+                    }
+
+                    else if($.isArray(options.select) && options.multiSelect == true){
+                        let optionsGroups = $(`#${id} option`)
+                      if(options.selectByValue == true)
+                            {
+                             $(`#${id} option`).removeAttr("selected");
+                             for(let i=0; i< options.select.length; i++){
+                                for(let j=0; j< optionsGroups.length; j++){
+                                    if(optionsGroups[j].value == options.select[i]){
+                                    $(`#${id} option`).eq(j).attr('selected', 'selected');
+                                }
+                             }
+                             }
+                            }
+                            else{
+                                  $(`#${id} option`).removeAttr("selected");
+                                for(let i=0; i< options.select.length; i++){
+                                for(let j=0; j< optionsGroups.length; j++){
+                                    if(optionsGroups[j].text == options.select[i]){
+                                    $(`#${id} option`).eq(j).attr('selected', 'selected');
+                                }
+                             }
+                             }
+                            }
+                    }
+
+
+
+
+                     if (calledIds.has(id)) {
+                        $(`#dropDown_${id}`).remove();
+                        }
+                        else{
+                            calledIds.add(id);
+                            console.log(`Function called for ID: ${id}`);
+                        } 
+
+
+                    if(options.multiSelect){
+                       $(`#${dropdowns}`).attr("multiple", "true");
+                    }
+                    if(options.multiSelect == false && options.selected == 'selectedAll'){
+                       $(`#${dropdowns}`).after("please add valid property cann't add selected all dropdown");
+                    }
+                    else
+                    {
+                        this.each(function()
+                    {
+                    if (optgroupSelect.length > 0) {
+                        let optgroupId = 0;
+                        for(i=0; i < optgroupSelect.length; i++){
+                            optionsList += `<li><h5>${optgroupSelect[i].label} </h5></li>`;
+                            for(j=0; j < optgroupSelect[i].children.length; j++){
+                                  if(options.selected == 'selectedAll'){
+                                 optionsList += `<li> <a href="javascript:void(0)" onclick="multiSelect(this, '${dropdowns}', ${optgroupId})" class="selectItem selected"> ${optgroupSelect[i].children[j].text} </a> </li>`;
+                                }
+                                else{
+                                      optionsList += `<li> <a href="javascript:void(0)" onclick="multiSelect(this, '${dropdowns}', ${optgroupId})" class="selectItem ${optgroupSelect[i].children[j].attributes.selected !== undefined ? `selected` : `` }"> ${optgroupSelect[i].children[j].text} </a> </li>`;
+                                  }
+                                 optgroupId++
+                             }
+                        }
+                    }
+                    else{
+                        var $select = $(this);
+                         for(i=0; i < $select[0].options.length; i++){
+                                              
+                            if(options.multiSelect)
+                            {
+                                if(options.selected == 'selectedAll'){
+                                    optionsList += `<li> <a href="javascript:void(0)" onclick="multiSelect(this, '${dropdowns}', ${i})" class="selectItem selected"> ${$select[0].options[i].text} </a> </li>`;
+                                }
+                                else{
+                                    if(options.selected !== ''){
+                                        optionsList += `<li> <a href="javascript:void(0)" onclick="multiSelect(this, '${dropdowns}', ${i})" class="selectItem ${$select[0].options[i].attributes.selected !== undefined ? `selected` : `` }"> ${$select[0].options[i].text} </a> </li>`;
+                                    }
+                                    else{
+                                        optionsList += `<li> <a href="javascript:void(0)" onclick="multiSelect(this, '${dropdowns}', ${i})" class="selectItem ${$select[0].options[i].attributes.selected !== undefined ? `selected` : `` }"> ${$select[0].options[i].text} </a> </li>`;
+                                    }
+                                }
+                            }
+                            else{
+                                if(options.selected !== ''){
+                                    optionsList += `<li> <a href="javascript:void(0)" onclick="selectValue(this, '${dropdowns}', ${i})" class="selectItem ${$select[0].options[i].attributes.selected !== undefined ? `active` : `` }"> ${$select[0].options[i].text} </a> </li>`;
+                                    if($select[0].options[i].attributes.selected !== undefined){
+                                        inputValue = $select[0].options[i].text;
+                                    }
+                                }
+                                else{
+                                    optionsList += `<li> <a href="javascript:void(0)" onclick="selectValue(this, '${dropdowns}', ${i})" class="selectItem ${$select[0].options[i].attributes.selected !== undefined ? `active` : `` }"> ${$select[0].options[i].text} </a> </li>`;
+                                   if($select[0].options[i].attributes.selected !== undefined){
+                                        inputValue = $select[0].options[i].text;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                     
+                    });
+        
+                    
+                    let htmlString = `<div id="dropDown_${dropdowns}" class="dropdown p-0 form-control bootstrapSelect multiSelect"  data-search="${options.search ? true : false}">
+                            <input type="hidden" id="dropDownHiddenInput_${dropdowns}" />
+                            <button type="button" id="btnText_${dropdowns}" class="btn w-100 text-start dropdown-toggle" data-bs-toggle="dropdown" ${options.multiSelect ? `data-bs-auto-close='outside'` : ''}  aria-expanded="false" >
+                            Notthing select
+                            </button>
+                            <div class="dropdown-menu SelectDropDown w-100 p-2">
+                            ${options.search ? (
+                                    `<input 
+                                        type="text" 
+                                        id="SearchInput_${dropdowns}"
+                                        class="form-control mb-2"  
+                                        onkeyup="SearchItem('${dropdowns}')"
+                                        placeholder="Search.." 
+                                        title="Type in a category" 
+                                    />`
+                                ) : ''}
+                            <ul class="list-group" id="DropDownList_${dropdowns}" style="list-style: none;">
+                            ${optionsList}
+                            </ul>
+                            <ul class="list-group" style="list-style: none; display:${options.html ? `` : `none`}">
+                                <li>${options.html ? options.html : ''}</li>
+                            </ul>
+                            </div>
+                            </div>`;
+                    $(`#${dropdowns}`).after(htmlString);
+                    }
+                
+                    const childParagraph = $(`#btnText_${dropdowns}`);
+                    if(options.multiSelect){
+                                const allLinks = $(`ul#DropDownList_${dropdowns} li a`);
+                                        $.each(allLinks, function(index, items){
+                                            if($(items).hasClass("selected")){
+                                                selectedItemArray.push(items.text.trim());
+                                            }
+                                            inputValue =  selectedItemArray.join(", ");
+                                        })
+                            }
+                            if(inputValue)
+                            {
+                            childParagraph.text(inputValue.trim());
+                            }
+                            else
+                            {
+                            childParagraph.text("Nothing Selected");
+                            }
+
+                }
+            });
+        })(jQuery);
+        
+        function SearchItem(id) {
+                var input, filter, ul, li, a, i;
+                input = $(`#SearchInput_${id}`);
+                filter = input.val().toUpperCase();
+                ul = $(`#DropDownList_${id}`);
+                li = ul.children("li");
+                        for (i = 0; i < li.length; i++) {
+                            a = li[i].children[0].text.trim();
+                            if (a.toUpperCase().indexOf(filter) > -1) {
+                                li[i].style.display = "";
+                            } else {
+                                li[i].style.display = "none";
+                            }
+                        }
+                    }
+        
+        function selectValue(event, dropdownId, optionId){
+                var searchData = $(`#dropDown_${dropdownId}`)
+                if(searchData == 'true'){
+                    const SearchInput = $(`#SearchInput_${dropdownId}`);
+                    SearchInput.val("");
+                    SearchItem(dropdownId)
+                }
+
+                let allLinks = $(`ul#DropDownList_${dropdownId} li a`);
+                allLinks.removeClass("active");
+                $(event).addClass("active");
+                const childParagraph = $(`#btnText_${dropdownId}`);
+                childParagraph.text(event.text.trim());
+                $(`#${dropdownId} option`).removeAttr("selected");
+                let selectOption = $(`#${dropdownId} option`)
+                $(selectOption[optionId]).attr("selected", "true");
+            }
+        
+        
+             function multiSelect(event, dropdownId, optionId){
+                 let selectedItemArray  = [];
+                var searchData = $(`#dropDown_${dropdownId}`)
+                let inputValue = $(`#dropDownHiddenInput_${dropdownId}`);
+                const childParagraph = $(`#btnText_${dropdownId}`);
+                if(searchData == 'true'){
+                    const SearchInput = $(`#SearchInput_${dropdownId}`);
+                    SearchInput.val("");
+                    SearchItem(dropdownId)
+                }
+                
+                let allLinks = $(`ul#DropDownList_${dropdownId} li a`);
+                let selectOption = $(`#${dropdownId} option`)
+                if($(event).hasClass("selected"))
+                {
+                    $(selectOption[optionId]).removeAttr("selected");
+                    $(event).removeClass("selected");
+                     $.each(allLinks, function(index, items){
+                         if($(items).hasClass("selected")){
+                             selectedItemArray.push(items.text.trim());
+                            }
+                        })
+                        inputValue.val(selectedItemArray.join(", "))
+                    // previousSibling.options[optionId].removeAttribute("selected");
+                }
+                else
+                {
+                    $(selectOption[optionId]).attr("selected", "true");
+                    $(event).addClass("selected");
+                    $.each(allLinks, function(index, items){
+                         if($(items).hasClass("selected")){
+                             selectedItemArray.push(items.text.trim());
+                            }
+                        })
+                        inputValue.val(selectedItemArray.join(", "))
+                //     previousSibling.options[optionId].setAttribute("selected", "");
+                }
+                  childParagraph.text(inputValue.val() ? inputValue.val() : "Nothing Select");
+            }
+        
+            $('#taxes').bootstrapSelectPicker({
+            //select:['5611', '0dfsa'],
+            selectByValue: true,
+            search:true,
+            multiSelect:true
+            });
+            
+            $('#taxes').bootstrapSelectPicker({
+            select:['5611', '0dfsa'],
+            selectByValue: true,
+            search:true,
+            multiSelect:true
+            });
+
+        $("#selectPicker").bootstrapSelectPicker({
+            //select:"option 2 4",
+            selectByValue: false,
+            search:true,
+            multiSelect:false,
+            html:"<button class='btn btn-light w-100 text-start mt-2' onclick='addCustomer();'>Add New Customer</button>"
+        });
+
+        $("#selectPicker").bootstrapSelectPicker({
+            select:"option 2 4",
+            selectByValue: false,
+            search:true,
+            multiSelect:false,
+            html:"<button class='btn btn-light w-100 text-start mt-2' onclick='addCustomer();'>Add New Customer</button>"
+        });
+
+        $("#dropDownSelect").bootstrapSelectPicker({
+            //select:"selectAll",
+            search:true,
+            selectByValue: true,
+            multiSelect:true
+        });
+
+         $("#dropDownSelect").bootstrapSelectPicker(
+            {
+            select:"selectAll",
+            search:true,
+            selectByValue: true,
+            multiSelect:true
+            }
+         )
+         //$("#dropDownSelect").bootstrapSelectPicker('selectAll')
+
+        
+        function addCustomer(){
+            alert("button clicked");
+        }
+    </script>
+
+    </body>
+    </html>
+
